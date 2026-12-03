@@ -17,6 +17,13 @@ DR4 non-single-star (NSS) catalogue.
   BH10 have no `nss_masses` M₁.
 - **Result.** Of 14,981 orbits with M₁ and 2σ-lower f_M > 0.3 M⊙, 211 pass both exclusions: the 23 known BHs and
   188 new systems, 108 with M₂,min < 1.3 M⊙ (WD range), 57 with 1.3–3 M⊙ (NS range) and 23 with > 3 M⊙ (BH range).
+- **Second test, light split (right panel).** Test 1 compares the companion only with the *total* light and misses
+  dark companions lighter than or comparable to the primary. For example, a 1.2 M⊙ dark companion of a 1.3 M⊙ dwarf
+  has ΔG = +0.37. Test 2 lets primary and companion *share* the observed light (both MS stars) and asks whether any
+  such configuration can produce the observed photocentre orbit. It applies only to systems on the main sequence:
+  1,894 of the 14,981 candidates. It flags 1,351 of them, including 18 of the 25 DR4 BHs in the table. Of the other 7, 5 are
+  off the MS, and BH6 and BH10 are bluer than the ridge line after dereddening (BP−RP₀ < −0.2), so they are not tested, and 1,200 new systems that test 1 misses (1,014 WD range, 185 NS range, 1 BH range). Most of those sit
+  close to the boundary (median log R = 0.06); 545 have log R > 0.1.
 - **Status.** These are *candidates*: the test says whether the companion must be dark **if the orbit is right**.
   Orbit reliability (period aliases, low-significance short-period solutions) has not been vetted yet; see Caveats.
 
@@ -91,7 +98,78 @@ linearly in log M:
 **Mass ranges** (x axis): M₂,min < 1.3 M⊙ WD; 1.3–3 M⊙ NS; > 3 M⊙ BH. The 1.2–1.4 M⊙ range is shared by massive
 WDs and NSs.
 
-### 4. Where the computation runs
+### 4. Light-split test (test 2)
+
+Test 1 never models how the light is shared, so it cannot catch a dark companion that is lighter than the primary:
+an MS star of mass M₂,min is then fainter than the system, and ΔG > 0 even when no luminous configuration fits the
+orbit. Test 2 is the self-consistent version of the AMRF for main-sequence systems. It uses the observed total
+luminosity L_tot (from M_G,obs) instead of an assumed M₁.
+
+For each trial luminous companion M₂ on a 400-point grid from 0.08 to 59 M⊙, either a single MS star or an
+equal-mass MS pair:
+
+$$ L_2 = L_{\rm MS}(M_2)\ \ [\text{or } 2L_{\rm MS}(M_2/2)], \qquad L_{\rm MS}(M_1) = L_{\rm tot} - L_2, \qquad \beta = L_2/L_{\rm tot}, $$
+
+$$ a_0 = (M_1+M_2)^{1/3} P_{\rm yr}^{2/3}\,\left|\frac{M_2}{M_1+M_2} - \beta\right| \ \text{[au]}. $$
+
+Configurations with L₂ ≥ L_tot are not allowed. a₀,max is the maximum over the grid of both kinds, and
+
+$$ R \equiv \frac{(a_0/\varpi)_{2\sigma\,\rm low}}{a_{0,\max}}, \qquad (a_0/\varpi)_{2\sigma\,\rm low} = \frac{a_0}{\varpi}\, e^{-2\sqrt{(\sigma_{a_0}/a_0)^2 + (\sigma_\varpi/\varpi)^2}}. $$
+
+R > 1 (log R > 0) means no MS primary with a luminous MS companion or MS-pair companion that together give the
+observed light can make the observed orbit. R does not depend on P, since both a₀ scale as P^(2/3), and it needs no
+M₁ from `nss_masses`.
+
+**Main-sequence gate.** a₀ ∝ M₂/(M₁+M₂)^(2/3) falls with M₁. Converting the light of an evolved, overluminous
+primary into an MS mass gives too large an M₁, hence too small an a₀,max and **false** dark flags. Without a gate,
+test 2 flags 6,465 candidates and 180 of 36,006 background orbits, almost all with giant primaries. Test 2 is
+therefore applied only where the dereddened CMD position is within ±1 mag of the dwarf ridge line,
+dMS = M_G,obs − M_G,ridge(BP−RP − E(BP−RP)) ∈ (−1, +1). The ridge line is from the same Pecaut & Mamajek table
+(`Bp-Rp`, `M_G`). An equal-mass MS binary sits 0.75 mag above the ridge; the other 0.25 mag is margin. The result
+barely depends on the gate: moving the bright limit from −1.0 to −0.6 mag changes the flagged count from 1,351 to
+1,160.
+
+**What it can and cannot separate.** Synthetic ratio a₀(dark M₂ around an MS M₁) / a₀,max(luminous), independent
+of P:
+
+| M₁ \ dark M₂ [M⊙] | 0.6 | 0.9 | 1.2 | 1.4 | 2.0 | 3.0 | 5.0 |
+|---|---|---|---|---|---|---|---|
+| 0.6 | 1.47 | 1.90 | 2.24 | 2.44 | 2.92 | 3.53 | 4.38 |
+| 0.8 | 0.94 | 1.24 | 1.48 | 1.62 | 1.97 | 2.42 | 3.04 |
+| 1.0 | 0.74 | 0.99 | 1.20 | 1.32 | 1.63 | 2.02 | 2.56 |
+| 1.3 | 0.62 | 0.85 | 1.04 | 1.15 | 1.44 | 1.81 | 2.34 |
+| 1.6 | 0.56 | 0.77 | 0.96 | 1.06 | 1.35 | 1.72 | 2.25 |
+| 2.0 | 0.47 | 0.66 | 0.83 | 0.92 | 1.19 | 1.53 | 2.04 |
+
+Ratio > 1 means the dark companion is distinguishable from any luminous configuration with perfect data. Typical
+WDs (0.6 M⊙) are identifiable only around M dwarfs. Around solar-type and hotter dwarfs, WD-mass dark companions are
+degenerate with an M-dwarf-pair companion, the triple case (Shahaf et al. 2024 class II). Ratios of 1.0–1.3
+(log R ≈ 0–0.1) also lie within reach of a 2σ a₀ fluctuation, so treat flags with log R < 0.1 as marginal.
+
+Self-tests (`python dark_test.py --test`):
+- Real MS+MS binaries are never flagged.
+- A 1.4 M⊙ dark companion of a 0.8 M⊙ dwarf gives R = 1.62.
+- A 1.2 M⊙ dark companion of a 1.3 M⊙ dwarf gives R = 1.04, although its ΔG = +0.37 (missed by test 1).
+- A 0.9 M⊙ dark companion of a 1.0 M⊙ dwarf gives R = 0.99 (degenerate).
+- R is independent of P.
+
+**Results** (candidates with M₁ and f_M,lo > 0.3 M⊙; "test 1" = single + triple excluded):
+
+| M₂,min range | N | on MS | test 1 | test 2 | both | either |
+|---|---|---|---|---|---|---|
+| < 1.3 M⊙ (WD) | 8,664 | 1,472 | 108 | 1,084 | 70 | 1,122 |
+| 1.3–3 M⊙ (NS) | 5,813 | 388 | 57 | 233 | 48 | 242 |
+| > 3 M⊙ (BH) | 504 | 34 | 46 | 34 | 33 | 47 |
+
+Test 1 flags 5 of the 36,006 random background orbits; test 2 flags 125 of the 26,053 on the MS (0.48%). That rate
+is comparable to the fraction of DR3 MS astrometric orbits with class-III (WD) companions in Shahaf et al. (2024),
+but this has not been checked by cross-match.
+
+The two tests complement each other. Test 1 works for any primary, including giants and the off-MS BH2, BH3, BH9,
+BH15 and BH21, but only for companions brighter than the system would allow. Test 2 reaches companions down to WD
+masses, but only on the MS. All 18 known BHs on the MS pass test 2 (log R = 0.30–0.59).
+
+### 5. Where the computation runs
 
 The full orbit table never leaves the database server. Only a 52,645-row subset (15 MB) is downloaded:
 
@@ -105,8 +183,9 @@ The full orbit table never leaves the database server. Only a 52,645-row subset 
 4. `dark_test.py` recomputes everything with the corrected parallax, then writes `plots/dark_test.png` and
    `dark_candidates.csv`.
 
-The grey background in the plot is the 1% random sample; coloured points are the f_M,lo > 0.3 candidates, bold if
-they pass both exclusions.
+In both panels the grey background is the 1% random sample, and coloured points are the f_M,lo > 0.3 candidates,
+bold if flagged by that panel's test. The right panel shows only systems on the MS; the dashed line marks
+log R = 0.1.
 
 ## Reproduce
 
@@ -130,8 +209,11 @@ python dark_test.py --test     # self-tests only
 python dark_test.py            # plot + candidate list
 ```
 
-Expected output: 14,981 candidates with M₁; single + triple excluded 108 / 57 / 46 in the WD / NS / BH ranges;
-23/23 DR4 BHs with M₁ pass; 188 new candidates. Verified on 2026-12-03: the repo pipeline reproduces the
+Expected output:
+- 14,981 candidates with M₁.
+- Test 1: 108 / 57 / 46 in the WD / NS / BH ranges; 23/23 DR4 BHs with M₁ pass; 188 new candidates.
+- Test 2: 1,894 candidates on the MS, 1,351 flagged; 18 DR4 BHs pass.
+- `dark_candidates.csv`: 1,388 new systems flagged by either test. Verified on 2026-12-03: the repo pipeline reproduces the
 original run's 188 `source_id`s exactly (|ΔΔG| < 4×10⁻¹⁵).
 
 ## Files
@@ -139,7 +221,7 @@ original run's 188 `source_id`s exactly (|ΔΔG| < 4×10⁻¹⁵).
 | File | Content |
 |---|---|
 | `cobin.py` | f_M, its error, AMRF, M₂ solver, luminous-companion AMRF curves; `BH26` (source_id → BH number, Table 1 of arXiv:2612.04279); self-tests (`python cobin.py`) |
-| `dark_test.py` | MS relation, ΔG test, plot, candidate list |
+| `dark_test.py` | MS relations (mass and colour), test 1 (ΔG), test 2 (light split, MS gate), two-panel plot, candidate list |
 | `sql/01_orbits_table.sql` | server-side orbit table with M₁ and derived columns |
 | `sql/02_phot_subset.sql` | server-side `gaia_source` join for candidates + 1% background |
 | `sql/03_subset_download.sql` | the only download |
@@ -147,7 +229,9 @@ original run's 188 `source_id`s exactly (|ΔΔG| < 4×10⁻¹⁵).
 
 `dark_candidates.csv` (written to `$DR4CB_DATA`) columns: `source_id`, `solution_type`, `period` [d], `eccentricity`,
 `significance`, `phot_g_mean_mag`, `bp_rp`, `ag`, `plx` (ϖ_corr, mas), `MG0` (M_G,obs), `m1`, `fm_c` (f_M with ϖ_corr),
-`fm_lo` (2σ lower), `m2min`, `dG`, `ytr` (triple boundary at that M₂,min), `mcls` (mass range).
+`fm_lo` (2σ lower), `m2min`, `dG`, `ytr` (triple boundary at that M₂,min), `dark3` (test 1), `dMS` (CMD offset from
+the dwarf ridge, < 0 brighter), `logR`, `dark_ls` (test 2), `mcls` (mass range). Rows: new systems (not DR4 BHs)
+flagged by either test.
 
 ## Caveats
 
@@ -165,6 +249,11 @@ original run's 188 `source_id`s exactly (|ΔΔG| < 4×10⁻¹⁵).
 6. **No metallicity or age dependence** in the MS relation (solar-neighbourhood dwarfs). At fixed mass, metal-poor
    dwarfs are brighter than the table, so for metal-poor companions the test is, if anything, more conservative.
    Evolved (post-MS) companions are not considered; at fixed mass they are brighter still.
+   For **test 2** the primary's metallicity works the other way: a metal-poor or slightly evolved MS primary is
+   brighter than the table at fixed mass. Its inferred M₁ is then too large, a₀,max too small, and the flag too
+   easy to earn. This adds to the marginal-zone caveat for log R < 0.1.
+7. **Test 2 ignores colour.** The luminous configurations are constrained by the total G light only, not by
+   BP−RP. Adding the colour constraint would shrink the luminous parameter space and strengthen the test.
 
 ## References
 
